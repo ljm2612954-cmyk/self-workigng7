@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>숫자 맞추기 게임</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Gaegu', cursive;
+            background-color: #f0f9ff;
+        }
+        .bubble {
+            border-radius: 30px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.05);
+        }
+        .shake {
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+        .bounce {
+            animation: bounce 1s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div class="max-w-md w-full bg-white p-8 bubble text-center border-4 border-pink-200">
+        <div class="mb-4">
+            <span class="text-5xl bounce inline-block">🎁</span>
+        </div>
+        <h1 class="text-4xl font-bold text-pink-500 mb-2">숫자를 맞춰봐!</h1>
+        <p class="text-gray-500 text-xl mb-6">1부터 100 사이의 숫자를 숨겼어</p>
+
+        <div id="game-container">
+            <div class="mb-6">
+                <input type="number" id="user-input" 
+                    class="w-32 text-3xl text-center border-b-4 border-pink-300 focus:outline-none focus:border-pink-500 bg-transparent transition-colors"
+                    placeholder="??" min="1" max="100">
+            </div>
+
+            <button id="guess-btn" 
+                class="bg-pink-400 hover:bg-pink-500 text-white text-2xl px-8 py-2 rounded-full transition-all transform hover:scale-105 active:scale-95 shadow-lg mb-4">
+                확인하기
+            </button>
+
+            <div id="message" class="text-2xl font-bold text-gray-700 h-12 flex items-center justify-center mb-4">
+                준비됐어? 숫자를 입력해줘!
+            </div>
+
+            <div class="text-lg text-gray-400">
+                시도 횟수: <span id="attempts" class="font-bold text-pink-400">0</span>번
+            </div>
+        </div>
+
+        <div id="result-container" class="hidden">
+            <div class="text-3xl font-bold text-green-500 mb-6">🎉 정답이야! 🎉</div>
+            <button id="restart-btn" 
+                class="bg-blue-400 hover:bg-blue-500 text-white text-2xl px-8 py-2 rounded-full transition-all transform hover:scale-105 active:scale-95 shadow-lg">
+                다시 시작하기
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let targetNumber;
+        let attemptsCount = 0;
+        let isGameOver = false;
+
+        const userInput = document.getElementById('user-input');
+        const guessBtn = document.getElementById('guess-btn');
+        const message = document.getElementById('message');
+        const attemptsDisplay = document.getElementById('attempts');
+        const gameContainer = document.getElementById('game-container');
+        const resultContainer = document.getElementById('result-container');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function initGame() {
+            targetNumber = Math.floor(Math.random() * 100) + 1;
+            attemptsCount = 0;
+            isGameOver = false;
+            attemptsDisplay.innerText = attemptsCount;
+            message.innerText = "준비됐어? 숫자를 입력해줘!";
+            message.className = "text-2xl font-bold text-gray-700 h-12 flex items-center justify-center mb-4";
+            userInput.value = "";
+            gameContainer.classList.remove('hidden');
+            resultContainer.classList.add('hidden');
+            userInput.focus();
+        }
+
+        function handleGuess() {
+            const val = parseInt(userInput.value);
+
+            if (isNaN(val) || val < 1 || val > 100) {
+                showMessage("1에서 100 사이 숫자를 써줘!", "text-orange-400");
+                shakeInput();
+                return;
+            }
+
+            attemptsCount++;
+            attemptsDisplay.innerText = attemptsCount;
+
+            if (val === targetNumber) {
+                endGame();
+            } else if (val < targetNumber) {
+                showMessage("더 높게! ⬆️", "text-blue-400");
+            } else {
+                showMessage("더 낮게! ⬇️", "text-purple-400");
+            }
+
+            userInput.value = "";
+            userInput.focus();
+        }
+
+        function showMessage(msg, colorClass) {
+            message.innerText = msg;
+            message.className = `text-2xl font-bold ${colorClass} h-12 flex items-center justify-center mb-4`;
+        }
+
+        function shakeInput() {
+            userInput.classList.add('shake');
+            setTimeout(() => userInput.classList.remove('shake'), 500);
+        }
+
+        function endGame() {
+            isGameOver = true;
+            gameContainer.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+        }
+
+        guessBtn.addEventListener('click', handleGuess);
+        restartBtn.addEventListener('click', initGame);
+
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleGuess();
+        });
+
+        // 초기 게임 시작
+        window.onload = initGame;
+    </script>
+</body>
+</html>
